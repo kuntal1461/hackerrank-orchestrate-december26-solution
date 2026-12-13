@@ -1,0 +1,25 @@
+# Model prices in USD per 1M tokens, used for cost accounting and the ADR-010 budget guards.
+# Only VERIFIED prices belong here (ADR-004): every entry needs `source` and `verified_on`.
+# A paid provider/model without an entry (and without prices in its role config) is refused by the gateway,
+# because its spend could not be bounded. `model = "*"` matches any model of that provider.
+# Real provider prices are added in M03-T07 after they are checked against the official pricing page.
+
+[[price]]
+provider    = "mock"
+model       = "*"
+input       = 0.0
+output      = 0.0
+cache_read  = 0.0
+cache_write = 0.0
+source      = "Offline MockProvider: no API, no charge"
+verified_on = "2026-12-12"
+
+[[price]]
+provider    = "ollama"
+model       = "*"
+input       = 0.0
+output      = 0.0
+cache_read  = 0.0
+cache_write = 0.0
+source      = "Local inference: no API charge (hardware/electricity not counted)"
+verified_on = "2026-12-12"

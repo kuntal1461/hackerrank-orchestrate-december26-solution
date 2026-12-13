@@ -1,0 +1,54 @@
+# Example settings. Copy to code/config/settings.toml (git-ignored) or point ORCH_CONFIG at another file.
+# Precedence: built-in defaults < this file < ORCH_* environment variables.
+# NEVER put credentials here: name the environment variable that holds the key in `api_key_env`.
+
+# External model calls are disabled. Approved external spend is $0 (ADR-004).
+model_calls_enabled = false
+
+[paths]                      # relative paths resolve against the repository root
+dataset_dir   = "dataset"
+requests_csv  = "dataset/marketing_requests.csv"
+output_csv    = "output.csv"
+traces_dir    = "code/traces"
+work_dir      = "code/.work"      # per-case rows for resumable runs
+
+[limits]                     # cost and loop safeguards (ADR-010)
+max_run_usd                = 0.0
+max_case_usd               = 0.0
+max_model_calls_per_case   = 12
+max_tool_calls_per_case    = 8
+max_revisions              = 2
+max_input_tokens_per_call  = 16000
+max_output_tokens_per_call = 4000
+dedupe_identical_calls     = true
+on_limit                   = "stop_gracefully"   # or "skip_case"
+
+[cache]
+enabled = true
+dir     = "code/.cache"
+
+# One block per role (ADR-011). provider: mock | disabled | anthropic | openai_compatible | ollama
+[models.agent]               # primary marketing agent
+provider = "mock"
+model    = "mock-model"
+
+[models.creative]            # creative / multimodal analysis
+provider = "mock"
+model    = "mock-model"
+
+[models.evaluator]           # independent evaluation
+provider = "mock"
+model    = "mock-model"
+
+[models.reasoning]           # complex-case reasoning or correction
+provider = "mock"
+model    = "mock-model"
+
+# Illustrative only (not approved, adapters arrive in M03-T01):
+# [models.agent]
+# provider          = "openai_compatible"
+# model             = "<model-name>"
+# base_url          = "https://<endpoint>/v1"
+# api_key_env       = "AGENT_API_KEY"
+# input_usd_per_mtok  = <verified price>
+# output_usd_per_mtok = <verified price>

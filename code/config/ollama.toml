@@ -1,0 +1,47 @@
+# Local-only inference with Ollama (ADR-004 revised 2026-12-12). External API spend: $0.
+# Use: python3 code/main.py --config code/config/ollama.toml --case case_37   (agent mode is the default)
+# Models are pinned by name here; the digests used are recorded in every trace (llm_call.meta.model_digest)
+# and listed in code/README.md. Install: ollama pull <model>.
+model_calls_enabled = true
+
+[limits]
+max_run_usd                = 0.0     # local inference is $0; any paid provider stays refused
+max_case_usd               = 0.0
+max_model_calls_per_case   = 16
+max_revisions              = 1
+max_input_tokens_per_call  = 12000
+max_output_tokens_per_call = 1200
+on_limit                   = "skip_case"
+
+[models.agent]               # constraint interpretation + plan composition (bench 20261212T214135Z: 8/8, 129 s)
+provider    = "ollama"
+model       = "mistral:latest"
+base_url    = "http://127.0.0.1:11434"
+num_ctx     = 8192
+temperature = 0.0
+timeout_s   = 600
+keep_alive  = "15m"
+
+[models.creative]            # media inspection (vision)
+provider    = "ollama"
+model       = "qwen3-vl:4b-instruct"
+base_url    = "http://127.0.0.1:11434"
+num_ctx     = 8192
+temperature = 0.0
+timeout_s   = 600
+
+[models.evaluator]           # independent semantic review; different family from the agent (bench: 8/8)
+provider    = "ollama"
+model       = "llama3.1:8b"
+base_url    = "http://127.0.0.1:11434"
+num_ctx     = 8192
+temperature = 0.0
+timeout_s   = 600
+
+[models.reasoning]            # not used by the pipeline; phi3:3.8b rejected (no tools, 1/4 schema-valid)
+provider    = "ollama"
+model       = "mistral:latest"
+base_url    = "http://127.0.0.1:11434"
+num_ctx     = 8192
+temperature = 0.0
+timeout_s   = 600
